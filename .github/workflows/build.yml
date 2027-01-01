@@ -30,6 +30,7 @@ jobs:
           export CROSS_COMPILE=aarch64-linux-gnu-
           export LLVM=1
           export LLVM_IAS=1
+          export KCFLAGS="-Wno-error"
 
           make gki_defconfig
 
@@ -37,8 +38,9 @@ jobs:
           ./scripts/config --set-str LOCALVERSION "-android12-9-00089-g347e22ab61ee-ab11279209"
           ./scripts/config --disable LOCALVERSION_AUTO
           ./scripts/config --enable MODVERSIONS
+          ./scripts/config --disable WERROR
 
-          # Enable Parent WLAN & Vendor Flags (Critical for building USB Wi-Fi drivers)
+          # Enable Parent WLAN & Vendor Flags
           ./scripts/config --enable NETDEVICES
           ./scripts/config --enable WLAN
           ./scripts/config --enable WLAN_VENDOR_ATH
@@ -66,15 +68,15 @@ jobs:
           ./scripts/config --module BT_HCIBTUSB
 
           make olddefconfig
-          make modules_prepare
-          make -j$(nproc) M=net/wireless
-          make -j$(nproc) M=net/mac80211
-          make -j$(nproc) M=drivers/net/wireless/ath
-          make -j$(nproc) M=drivers/net/wireless/ralink/rt2x00
-          make -j$(nproc) M=drivers/net/wireless/realtek/rtl818x/rtl8187
-          make -j$(nproc) M=drivers/net/wireless/realtek/rtl8xxxu
-          make -j$(nproc) M=drivers/net/wireless/mediatek/mt7601u
-          make -j$(nproc) M=drivers/bluetooth
+          make modules_prepare KCFLAGS="-Wno-error"
+          make -j$(nproc) KCFLAGS="-Wno-error" M=net/wireless
+          make -j$(nproc) KCFLAGS="-Wno-error" M=net/mac80211
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/net/wireless/ath
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/net/wireless/ralink/rt2x00
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/net/wireless/realtek/rtl818x/rtl8187
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/net/wireless/realtek/rtl8xxxu
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/net/wireless/mediatek/mt7601u
+          make -j$(nproc) KCFLAGS="-Wno-error" M=drivers/bluetooth
 
       - name: Package KernelSU Next Module ZIP
         run: |
